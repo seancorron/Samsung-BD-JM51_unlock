@@ -1,0 +1,4 @@
+# Optional Pico development accessories
+Use the original Samsung remote for normal installation and region commands. A compatible remote must send the required number keys; no Pico, soldering or UART is required. The Pico W RMC scripts in `pico/` are alternative development tools, not Samsung runtime files. Review the script before loading onto your own Pico; configure Wi-Fi locally and never commit credentials. RMC GP27, common ground, 3.3V signal limit; verify electrical compatibility before wiring. The historical Pico RMC variants contain development macros, which are not necessary for normal operation.
+
+UART is a separate optional hardware debugging interface, not an installation step. The research unit used CN4, GP1 RX, 921600 8N1 after initialization. No UART program is required by the installer; this repository does not claim a verified standalone UART accessory package. Avoid changing firmware or electrical connections without appropriate verification.

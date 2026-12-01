@@ -11,10 +11,10 @@ echo "BDJM51 LOCAL STARTUP HOOK EXECUTED" > /tmp/bdjm51_hook_test
     /bin/sh "$D/enable_pal.sh"
 
     echo "=== IDLE SETTINGS ==="
-    /bin/sh "$D/idle_settings.sh"
+    [ ! -f "$D/idle_settings.sh" ] || /bin/sh "$D/idle_settings.sh"
 
     echo "=== USB KEYBOARD ==="
-    /bin/sh "$D/enable_keyboard.sh"
+    [ ! -f "$D/enable_keyboard.sh" ] || /bin/sh "$D/enable_keyboard.sh"
 
     echo "=== NATIVE NOTIFICATIONS ==="
     /bin/sh "$D/bd_notify" install || echo "Notification installation failed"
