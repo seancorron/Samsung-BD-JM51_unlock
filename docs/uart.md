@@ -101,16 +101,34 @@ The last command returned `uid=0(root) gid=0(root)`. Native `exec` delegates Lin
 
 ## 6. Interrupt U-Boot before Linux starts
 
-U-Boot has a compiled zero-second autoboot delay. The successful approach used a Pico terminal that watches the incoming serial stream for `U-Boot-2009.08` and immediately sends repeated carriage returns until `mt8553_base #` appears. It stops transmitting when the prompt arrives or kernel startup is detected.
+Use the [Universal Terminal V3](../pico/uart/universal_terminal_v3.py), the original interactive MicroPython utility. It runs on the UART Pico, not on the player or the remote-control Pico. No Wi-Fi configuration is needed.
 
-The later universal Pico terminal used the local command `!boot` to arm interception before a cold boot. A recovered earlier standalone implementation is included as [`pico/boot_interrupt.py`](../pico/boot_interrupt.py); it queues CR in a tight loop with a 200 microsecond sleep, buffers up to 16 KiB of captured data, and prints results after stopping. The later universal terminal was described as using 5 ms CR intervals; its exact source is not included here. The standalone script preserves the recovered implementation, not a new hardware-validated replacement for the universal terminal.
+1. With the player off, connect the UART Pico as described above and open Thonny with the MicroPython (Raspberry Pi Pico) interpreter selected.
+2. Open and run `universal_terminal_v3.py`. At the local `UNKNOWN>` prompt, enter `!boot`.
+3. Wait for `[Armed for U-Boot interception]`, then cold boot the player.
+4. The utility watches for `U-Boot-2009.08`, then sends carriage returns at nominal 5 ms intervals. It stops sending when `mt8553_base #` appears, reports `[U-Boot intercepted]`, drains remaining responses and returns to the local terminal.
+5. At `U-BOOT>` type `help` or `printenv` to inspect the bootloader. Ordinary input is forwarded with a carriage return. If `[Kernel already starting]` appears instead, interception did not succeed; normal boot has begun. Cold boot again if needed, with `!boot` armed first.
 
-1. Attach the UART adapter, start the Pico script in Thonny, and leave the player off.
-2. Cold boot the player while the script is armed.
-3. Look for `U-Boot prompt: True` and `mt8553_base #` in the capture. If kernel startup is detected instead, normal boot proceeded.
-4. For subsequent interaction, use a bidirectional serial terminal at 921600 8N1 with CR line endings. The standalone script itself exits after interception; it is not an interactive terminal. Avoid interrupting or resetting the player when switching terminal software.
+The zero-second boot delay makes manual key timing difficult. This approach does not change the bootloader or save environment variables. To resume normal operation after read-only inspection, cold boot without interception armed. Do not use `saveenv`, erase, NAND write, upgrade or arbitrary memory-write commands.
 
-At the actual bootloader prompt, `help` and `printenv` can be used for inspection. Do not use `saveenv`, erase, NAND write, upgrade or arbitrary memory-write commands. To resume ordinary use after a read-only session, cold boot without the interceptor armed.
+### Local terminal commands
+
+| Command | Action |
+| --- | --- |
+| `!help` | List local commands |
+| `!boot` | Arm cold-boot interception |
+| `!monitor` | Display incoming serial output continuously |
+| `!ctrlc` | Send byte 0x03 to the player; opens/toggles Samsung runtime CLI |
+| `!enter` | Send carriage return |
+| `!clear` | Send Ctrl+U |
+| `!escape` | Send Escape |
+| `!status` | Show mode, baud and timeout |
+| `!timeout N` | Set normal command response timeout in seconds |
+| `!quit` | Exit local terminal |
+
+Pressing Ctrl+C locally cancels monitoring/interception; use `!ctrlc` to send it to the player. After normal startup, use `!ctrlc` and the authentication procedure in section 5. The terminal detects U-Boot and several Linux shell prompts, but not the Samsung `Command>` or password prompt; responses may therefore run until their timeout. The 16 KiB receive buffer and ASCII display are intended for interaction, not guaranteed lossless binary capture. Printing can delay interception or drop output during heavy logging. The 5 ms interval is a target, not a real-time guarantee.
+
+The earlier standalone [boot interceptor](../pico/boot_interrupt.py) remains an optional alternative: it buffers output and sends CR in a tight loop with a 200 microsecond sleep. It exits after interception and requires a separate interactive terminal. Universal Terminal V3 is the recommended interactive tool.
 
 ## 7. What bootloader access enables
 
@@ -120,4 +138,4 @@ This demonstrates a useful alternative development and diagnostic environment, n
 
 ## Evidence and scope
 
-This guide consolidates the November 24/25 UART handoffs, November 23 `e_uart` deep trace, November 30 runtime CLI handoff and subsequent Recovery V3 boot reference. The original source collector supplied `Boot_interrupt.py`. The later Recovery V3 boot transcript demonstrates the real `mt8553_base #` prompt and successful USB/RAM boot. The exact universal terminal V3 source and physical CN4 pin order are not established by the retained materials. No new device tests or writes were performed to prepare this guide.
+This guide consolidates the November 24/25 UART handoffs, November 23 `e_uart` deep trace, November 30 runtime CLI handoff and subsequent Recovery V3 boot reference. The original source collector supplied `Boot_interrupt.py`. The later Recovery V3 boot transcript demonstrates the real `mt8553_base #` prompt and successful USB/RAM boot. The original Universal Terminal V3 source was subsequently supplied by the project owner and is preserved unchanged. The physical CN4 pin order is not established by the retained materials. No new device tests or writes were performed to prepare this guide.
