@@ -15,7 +15,7 @@ Eight archived executables match the recorded baseline hashes. No rebuilding or 
 
 ## Public release gates
 
-- Owner must confirm rights and choose a license for independently authored material; no MIT or other blanket grant is assumed.
+- Owner selected MIT for independently authored material. See `LICENSE` and `THIRD_PARTY_NOTICES.md`; confirm rights and provenance before public distribution. No blanket grant for third-party material is assumed.
 - DOOM: retain GPL notices and corresponding source, build scripts and applicable LGPL notices for Nuked OPL3. Confirm complete corresponding source, static-link obligations and terms of bundled compiler/runtime code (including musl and libgcc where applicable).
 - Native workers: use player-owned vendor libraries, do not ship vendor libraries. Confirm rights and any applicable linking or SDK terms; ELF metadata alone does not establish permission.
 - Review source provenance, binary embedded data and entire Git history before public visibility. An initial strings and pattern scan is not a guarantee of absence of secrets.
