@@ -1,0 +1,4 @@
+CLI(CLI_cd /)
+CLI(CLI_cd app)
+CLI(CLI_cd playback)
+CLI(CLI_set_dvd_regioncode 0)

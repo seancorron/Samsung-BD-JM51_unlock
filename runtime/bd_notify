@@ -1,0 +1,96 @@
+#!/bin/sh
+# Temporary BD-JM51 1012.0 native notification experiment.
+set -eu
+P=$(busybox pidof bdpprog)
+case "$P" in ''|*[!0-9]*) echo 'Expected exactly one bdpprog PID'; exit 1;; esac
+M=/proc/$P/mem
+T=/tmp/bd_notify44636
+mkdir -p "$T"
+LOCK=/tmp/bd_notify_dynamic.lock
+mkdir "$LOCK" 2>/dev/null || { echo 'Notification utility busy (or stale lock); do not remove while active'; exit 1; }
+trap 'rmdir "$LOCK"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+export LC_ALL=C
+CODE=$((0x14f0a0)); SEQ=$((0xafce34)); LEN=$((0xfc5824)); ENTRY=$((0xfc5820))
+printf '\005\000\000\000' > "$T/oldlen"
+printf '\004\000\000\000' > "$T/newlen"
+printf '\060\265\255\366\234\115\000\041\154\042\013\250\015\365\223\144\316\360\130\314\000\041\117\364\200\142\046\250\316\360\122\314\000\041\117\364\000\142\040\106\316\360\114\314\000\041\052\042\150\106\316\360\110\314\363\367\145\372\043\110\003\150\013\271\341\363\066\341\001\040\041\115\004\360\250\377\001\040\100\041\004\360\360\373\025\042\151\106\035\110\163\363\346\347\000\253\046\250\117\364\200\141\014\223\377\367\062\377\046\250\313\361\112\342\041\106\002\106\046\250\163\363\326\347\046\250\313\361\102\342\046\251\002\106\023\110\343\360\000\314\013\224\022\043\000\044\050\213\002\041\021\223\022\224\037\367\151\377\016\113\116\366\140\042\023\220\013\251\325\370\300\002\027\223\035\223\034\223\033\223\030\043\036\222\045\223\050\360\161\376\040\106' > "$T/info8520"
+printf '\064\316\257\000\005\000\000\000\000\000\000\000\241\360\024\000\000\000\000\000\000\000\000\000' > "$T/oldentry"
+printf '\066\000\001\000' > "$T/lastdigit"
+printf '\060\265\375\260\000\041\154\042\001\250\317\360\124\311\000\043\000\223\363\367\157\377\041\110\003\150\013\271\341\363\100\346\001\040\074\254\005\360\262\374\001\040\100\041\005\360\372\370\034\250\000\041\200\042\032\115\313\361\230\346\000\041\117\364\200\162\040\106\313\361\222\346\150\106\001\367\215\370\000\233\034\250\200\041\023\112\313\361\164\347\041\106\200\042\034\250\164\363\332\344\002\041\001\224\050\213\000\044\007\221\010\224\040\367\166\374\014\113\107\362\060\122\011\220\001\251\325\370\300\002\015\223\023\223\022\223\021\223\034\043\024\222\033\223\051\360\176\373\040\106\175\260\060\275\000\277\064\356\007\001\350\350\007\001\220\320\257\000\315\336\024\000' > "$T/oldcode"
+printf '\060\265\303\260\000\041\154\042\047\250\317\360\124\311\016\254\040\106\000\041\144\042\317\360\116\311\363\367\153\377\035\110\003\150\013\271\341\363\074\346\001\040\005\360\257\374\001\040\100\041\005\360\367\370\017\362\100\000\041\106\030\042\164\363\354\344\047\224\022\043\055\223\023\114\040\213\002\041\040\367\207\374\057\220\021\113\063\223\071\223\070\223\067\223\031\043\101\223\100\362\320\162\072\222\324\370\300\002\047\251\051\360\217\373\000\040\103\260\060\275\040\040\040\040\122\115\103\040\143\157\155\155\141\156\144\040\162\145\143\145\151\166\145\144\000\000\277\000\064\356\007\001\350\350\007\001\225\355\024\000\350\350\007\001\220\320\257\000\315\336\024\000' > "$T/newcode"
+printf '\064\000\001\000\064\000\001\000\066\000\001\000\063\000\001\000' > "$T/oldseq"
+printf '\071\000\001\000\071\000\001\000\062\000\001\000\060\000\001\000' > "$T/newseq"
+printf '\060\265\303\260\000\041\154\042\047\250\016\254\317\360\252\312\000\041\062\042\001\250\317\360\246\312\000\041\144\042\040\106\317\360\240\312\364\367\276\370\043\110\003\150\013\271\341\363\220\347\001\040\000\045\005\360\001\376\001\040\100\041\005\360\111\372\036\111\061\042\001\250\314\361\224\340\001\250\314\361\252\340\041\106\002\106\001\250\164\363\066\346\001\250\314\361\242\340\001\251\002\106\026\110\344\360\140\312\025\112\001\043\025\111\026\110\023\160\117\364\343\162\344\360\130\312\047\224\022\043\023\114\002\041\055\223\050\225\040\213\056\225\040\367\277\375\020\113\116\366\140\042\057\220\047\251\324\370\300\002\063\223\071\223\070\223\067\223\031\043\072\222\101\223\051\360\307\374\050\106\103\260\060\275\064\356\007\001\057\317\257\000\110\317\257\000\326\314\002\001\314\312\257\000\167\317\257\000\350\350\007\001\225\355\024\000' > "$T/recovery"
+read_at() { busybox dd if="$M" of="$T/check" bs=1 skip="$1" count="$2" 2>/dev/null; }
+match() { read_at "$1" "$2" && busybox cmp "$T/check" "$T/$3" >/dev/null 2>&1; }
+write_at() { busybox dd if="$T/$2" of="$M" bs=1 seek="$1" conv=notrunc 2>/dev/null; }
+restore() {
+  # Disable new trigger first, then restore its original handler.
+  write_at "$LEN" oldlen && write_at "$SEQ" oldseq && write_at "$CODE" oldcode && match "$LEN" 4 oldlen && match "$SEQ" 16 oldseq && match "$CODE" 172 oldcode
+}
+# The successful prototype has a 24-byte ASCII field at +120,
+# and a four-byte Thumb MOVW r2 instruction at +98.
+MSG=$((CODE+120)); TIME=$((CODE+98))
+IR=/mnt/ubi_boot/var/local/bdjm51_tools/bd_ir_test
+same_process() { [ "$(busybox pidof bdpprog)" = "$P" ] && [ -e "$M" ]; }
+reset_fields() {
+  same_process && match "$SEQ" 16 newseq && match "$LEN" 4 newlen || return 1
+  write_at "$MSG" defaultmsg && write_at "$TIME" defaulttime && match "$CODE" 172 newcode
+}
+byte() { printf '%b' "\\$(printf '%03o' "$1")"; }
+case "${1:-status}" in
+ send)
+  [ "$#" = 2 ] || [ "$#" = 3 ] || { echo 'Usage: send "message" milliseconds'; exit 2; }
+  msg=$2; ms=${3:-2000}
+  case "$ms" in ''|*[!0-9]*|0*) echo 'Duration must be decimal, 1000..10000'; exit 2;; esac
+  [ "${#ms}" -le 5 ] && [ "$ms" -ge 1000 ] && [ "$ms" -le 10000 ] || { echo 'Duration must be 1000..10000 ms'; exit 2; }
+  [ "${#msg}" -ge 1 ] && [ "${#msg}" -le 24 ] || { echo 'Message must be 1..24 printable ASCII bytes'; exit 2; }
+  printf '%s\n' "$msg" | busybox grep -q '^[ -~]*$' || { echo 'Printable ASCII only'; exit 2; }
+  case "$msg" in *"
+"*) exit 2;; esac
+  [ -x "$IR" ] || { echo "Missing native IR utility: $IR"; exit 1; }
+  match "$CODE" 172 newcode && match "$SEQ" 16 newseq && match "$LEN" 4 newlen && match $((0x14fa90)) 192 info8520 && match $((0x14edf0)) 216 recovery || { echo 'Handler not installed or firmware bytes differ'; exit 1; }
+  busybox dd if="$T/newcode" of="$T/defaultmsg" bs=1 skip=120 count=24 2>/dev/null
+  busybox dd if="$T/newcode" of="$T/defaulttime" bs=1 skip=98 count=4 2>/dev/null
+  printf '%-24s' "$msg" > "$T/msg"
+  # Thumb-2 MOVW r2,#imm16 (little endian halfwords).
+  h1=$((0xf240 | ((ms >> 12) & 15) | (((ms >> 11) & 1) << 10)))
+  h2=$((0x0200 | (((ms >> 8) & 7) << 12) | (ms & 255)))
+  { byte $((h1 & 255)); byte $((h1 >> 8)); byte $((h2 & 255)); byte $((h2 >> 8)); } > "$T/time"
+  [ "$(busybox wc -c < "$T/time")" -eq 4 ] || exit 1
+  cp "$T/newcode" "$T/expected"
+  busybox dd if="$T/msg" of="$T/expected" bs=1 seek=120 conv=notrunc 2>/dev/null
+  busybox dd if="$T/time" of="$T/expected" bs=1 seek=98 conv=notrunc 2>/dev/null
+  # On interruption leave the fields intact rather than racing the UI.
+  trap 'echo "Interrupted; reboot before reuse if status is unexpected"; exit 130' INT HUP TERM
+  if ! write_at "$MSG" msg || ! write_at "$TIME" time || ! match "$CODE" 172 expected; then
+    echo 'Parameter patch failed'; reset_fields || echo 'Reboot required'; exit 1
+  fi
+  rc=0
+  LD_PRELOAD=/usr/local/lib/libimtkcfg_client.so LD_BIND_NOW=1 LD_LIBRARY_PATH=/usr/local/lib:/usr/lib:/lib "$IR" 9920 > "$T/ir.log" 2>&1 || rc=$?
+  # Wait for the UI to consume the message and dismiss the dialog.
+  sleep $(((ms+999)/1000+2))
+  reset_fields || { echo 'Parameter reset failed; reboot required'; exit 1; }
+  [ "$rc" -eq 0 ] || { cat "$T/ir.log"; echo 'Native IR failed'; exit "$rc"; }
+  echo 'Notification sequence sent; display not independently verified.'
+  ;;
+
+ install)
+  match "$CODE" 172 oldcode && match "$SEQ" 16 oldseq && match "$ENTRY" 24 oldentry && match $((SEQ+16)) 4 lastdigit && match $((0x14fa90)) 192 info8520 && match $((0x14edf0)) 216 recovery || { echo 'Original bytes mismatch; no changes made'; exit 1; }
+  if write_at "$CODE" newcode && match "$CODE" 172 newcode && write_at "$SEQ" newseq && write_at "$LEN" newlen && match "$SEQ" 16 newseq && match "$LEN" 4 newlen; then
+    echo '9920 installed in RAM; 44636 temporarily unavailable; 8520 preserved.'
+  else
+    echo 'Patch failed; restoring'; restore || echo 'Restore failed: reboot required'; exit 1
+  fi;;
+ restore)
+  match "$CODE" 172 newcode && match "$SEQ" 16 newseq && match "$LEN" 4 newlen || { echo 'Unexpected bytes; refusing restoration. Reboot clears RAM changes.'; exit 1; }
+  [ "$(busybox dd if="$M" bs=1 skip=$((ENTRY+8)) count=4 2>/dev/null | busybox od -An -tu4 | busybox tr -d " \n")" = 0 ] || { echo "Sequence in progress; wait or reboot"; exit 1; }; restore; echo 'Original 44636 restored.';;
+ status)
+  if match "$CODE" 172 newcode && match "$SEQ" 16 newseq && match "$LEN" 4 newlen; then echo '9920 active'; elif match "$CODE" 172 oldcode && match "$SEQ" 16 oldseq && match "$LEN" 4 oldlen; then echo 'Original 44636 active'; else echo 'Unexpected state'; fi;;
+ *) echo 'Usage: install|status|restore|send "message" milliseconds'; exit 2;;
+esac
+printf 'Auto CLI flag: '
+busybox dd if="$M" bs=1 skip=$((0x0102ccd6)) count=1 2>/dev/null | busybox od -An -tu1

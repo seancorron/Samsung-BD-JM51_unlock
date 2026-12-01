@@ -1,0 +1,5 @@
+Samsung BD-JM51 OPL music build. Chocolate Doom source from supplied master ZIP (archive timestamp 2026-10-25); Nuked OPL3-fast version 1.8-fast.3 as identified in opl3.c. Adaptations: PCM-clock callback adapter bd_opl.c, no SDL, music mixer wrappers, GENMIDI length/header validation, DoomGeneric compatibility shims. Legacy backend retained. Default OPL3 mode and gain 2; BDJM51_MUSIC_SYNTH=legacy restores legacy synthesizer (default gain 4). BDJM51_MUSIC_GAIN overrides either gain. Build from doomgeneric-master/doomgeneric:
+make -f Makefile.bdjm51 -j4 CC=/path/to/arm-linux-gcc OUTPUT=doom_bdjm51_opl CFLAGS='-O2 -march=armv7-a -mfloat-abi=soft -DDOOMGENERIC_RESX=320 -DDOOMGENERIC_RESY=200 -DNORMALUNIX -DLINUX -DSNDSERV -D_DEFAULT_SOURCE' LDFLAGS='-static -s -Wl,--gc-sections' LIBS='-lm -lrt -pthread'
+Host test from same directory:
+cc -O2 -ffunction-sections -fdata-sections -I. ../../opl_test.c i_oplmusic.c midifile.c mus2mid.c memio.c opl3.c bd_opl.c -Wl,--gc-sections -o opl_test && ./opl_test
+Test uses a synthetic GENMIDI bank and MUS note events, not actual Doom music. Actual player performance not measured.

@@ -1,0 +1,15 @@
+December 1, 2026 offline build verification
+Compiler: arm-linux-gcc.br_real (Buildroot 2017.05) 5.4.0
+DOOM engine: 487236 bytes
+d72d33d9d523b1d7eeffee84b85cb07087e73851ddb96f24dbfef2e111d618cd  doom_bdjm51_music
+Result: matches live manifest and archived binary
+Gamepad bridge: 27072 bytes
+d31696b345eb5799f397a684000a6adbd2785fb58273ceb72fedb4c5a57e50e4  sn30_virtual
+Result: matches live manifest and archived binary
+RMC GNU build: 740 bytes; nonmatching; not a release replacement.
+No Samsung hardware accessed during assembly.
+
+Original storelogprog bootstrap: 4916 bytes
+Clang and LLD 17.0.0, commit 10999b6d034fe318f3d56c83bddb6572593a8bb0
+b335064f062e1a904732f040f8f7335c3adc741c4eeec49d82c5741b26b40c02  storelogprog
+Result: exact binary comparison with uploaded original; no hardware test.
