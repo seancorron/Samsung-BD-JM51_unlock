@@ -27,6 +27,7 @@ if [ -e "$D" ] || [ -e "$B" ]; then
  echo 'INSTALL_STATE=EXISTING_OR_PARTIAL'
  echo 'INSTALL_ALLOWED=NO'
 else
+ busybox cp "$H" "$U/original-startup.sh" || fail 'Cannot export original startup hook to USB'
  echo 'INSTALL_STATE=NO_EXISTING_RUNTIME'
  echo 'INSTALL_ALLOWED=NO (preflight only; original hook review required)'
 fi

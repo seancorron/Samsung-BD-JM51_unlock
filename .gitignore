@@ -20,3 +20,8 @@ usb-install/
 BDJM51_INSTALL_RESULT.TXT
 BDJM51_STAGE2_*.TXT
 __pycache__/
+
+# Generated local installation media and device exports
+usb-*/
+!usb-installer/
+original-startup.sh

@@ -4,7 +4,7 @@ The recovered DOOM source includes upstream license files and the OPL/MUS adapta
 ## Verified rebuilds (December 1, 2026)
 The original archived Bootlin GCC 5.4.0 toolchain was extracted and executed on the analysis host. SHA-256 of toolchain tarball: `a3677c7ad85288471c164c67353ba7b5b68aab20c19c17555237b51347159eef`. Both final DOOM and `sn30_virtual` rebuild byte-for-byte identically to the captured installation. Use `tools/rebuild_verified.sh /absolute/path/to/arm-linux-gcc /absolute/path/to/new-build-directory`. Native RMC assembly compiled using GCC but output differed from installed binary; remaining native glibc builds not verified. Exact compiler version and linker flags for those binaries remain open.
 
-DoomGeneric GPLv2 and Chocolate Doom GPL notices retained; Nuked OPL3 source declares LGPL-2.1-or-later, and its license text is included. Review combined distribution obligations before publication. No repository-wide license is asserted for separately recovered original scripts pending owner authorization.
+DoomGeneric GPLv2 and Chocolate Doom GPL notices retained; Nuked OPL3 source declares LGPL-2.1-or-later, and its license text is included. Review combined distribution obligations before publication. Independently authored project code is MIT-licensed; third-party code retains its own terms. See THIRD_PARTY_NOTICES.md.
 
 ## Original USB bootstrap
 Recovered original `source/native/BDJM51_stage2.c`. Build with Clang/LLD 17.0.0 (Swift LLVM commit 10999b6d034fe318f3d56c83bddb6572593a8bb0). ARMv7-A, NEON, softfp calling convention. Offline binary match verified; no new hardware execution. See evidence/rebuild-verification.txt.

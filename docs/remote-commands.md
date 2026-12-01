@@ -1,8 +1,31 @@
-# Native Home remote sequences
-Core commands (original Samsung remote or compatible remote): 8593 Auto CLI; 9921 Blu-ray A; 9922 B; 9923 C; 9925 region status; 
+# Remote control commands
 
-Optional DOOM only: 6666 DOOM launch; 6667 stop; 6668 status; 
+Use your original Samsung remote or a compatible remote with number keys. Return to Samsung Home, eject any disc before changing region, and enter the digits consecutively. No Pico is needed.
 
-Optional diagnostics only: 9911 diagnostics; 9912 native test; 9913 start worker; 9914 stop worker; 9915 worker status. Internal 9920 notification trigger is not an ordinary user shortcut. 8047 is native display preparation. RMC dispatcher accepts MTK_IR repeat00, four digits within three-second gaps. DOOM exits via F12 keyboard or Start+Select controller; wired Switch-compatible 057e:2009 tested. Standalone DOOM Home transitions/notifications retained.
+## Core shortcuts
 
-DOOM recognizes Dell KB216 USB keyboard VID:PID `413c:2113` and the named BDJM51 virtual gamepad, not arbitrary keyboard/gamepad IDs. The native HID module is loaded by startup; generic keyboard support beyond the tested hardware is not established. Pico W source variants are historical working development tools, with Wi-Fi placeholders; use your own local wifi_secrets.py and do not commit it. RMC GP27, common ground, 3.3V signal limit; check electrical compatibility before wiring. Do not run unrelated factory macros.
+| Code | Action |
+|---|---|
+| `8593` | Samsung's built-in Auto CLI activation for USB scripts |
+| `9921` | Select Blu-ray Region A |
+| `9922` | Select Blu-ray Region B |
+| `9923` | Select Blu-ray Region C |
+| `9925` | Show saved Blu-ray and DVD regions |
+| `8520` | Samsung's built-in software information display |
+
+The `992x` shortcuts are installed by this project; they are not stock Samsung codes. The region change notification checks the saved value before confirming it. Region 0 means DVD region-free; Blu-ray selection is A, B or C, one at a time. These shortcuts do not change the DVD setting. DVD region 0 is configured separately during installation.
+
+## Optional applications
+
+| Code | Action | Required module |
+|---|---|---|
+| `6666` | Start DOOM | DOOM |
+| `6667` | Stop DOOM | DOOM |
+| `6668` | Show DOOM status | DOOM |
+| `9911` | System diagnostics | Diagnostics |
+| `9912` | Native application test | Diagnostics |
+| `9913` | Start background worker | Diagnostics |
+| `9914` | Stop background worker | Diagnostics |
+| `9915` | Background worker status | Diagnostics |
+
+The project listener recognizes four-digit sequences with at most three seconds between successive keys. `9920` is an internal notification trigger, not a user shortcut. `8047` is a Samsung Miscellaneous application transition used by the standalone DOOM launcher. For a full catalogue of built-in service codes see [Samsung factory remote codes](factory-remote-codes.md); those codes are not needed for ordinary region unlocking.

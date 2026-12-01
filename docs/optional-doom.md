@@ -1,6 +1,15 @@
-# Optional DOOM and input support
-Not needed for region unlocking or root access. On a separate compatible stock player, prepare a combined core + DOOM candidate using `python tools/prepare_usb.py bin/arm usb-doom --installer --doom --wad /path/to/doom.wad`. DOOM includes the tested keyboard and gamepad support automatically. Supply your own legally obtained WAD. Follow the same guarded installation instructions as core. For input support without DOOM use `--input`; for extended idle timers use `--idle`; for experimental diagnostic commands use `--diagnostics`.
+# Optional DOOM, keyboard and gamepad
 
-For an existing modular core installation, see `optional-addons.md` for the separate candidate add-on procedure. Do not reinstall core. No add-on installation has been hardware validated. Keep existing working research player unchanged.
+None of these components is necessary for root access or region unlocking. If you only want to enhance disc playback, follow the [core installation](installation.md).
 
-Launch from Samsung Home with 6666, stop with 6667, status with 6668. Original notifications and display transitions retained. F12 or Start+Select exits. Dell KB216 413c:2113 and wired Switch-compatible 057e:2009 tested; arbitrary devices not verified. No USB storage needed after installation. See build.md for optional source builds.
+To install core and DOOM together on a stock compatible player, supply your own legally obtained DOOM WAD and prepare the USB with:
+
+```sh
+python tools/prepare_usb.py bin/arm usb-doom --installer --doom --wad /path/to/doom.wad
+```
+
+Follow the core installation guide using `usb-doom` instead of `usb-install`. The DOOM module includes USB keyboard and gamepad support. For keyboard/gamepad support without DOOM, use `--input` instead of `--doom --wad ...`. Optional `--idle` extends the idle and standby timers, and `--diagnostics` adds developer shortcuts. If enabling root Telnet, provision the `local/` folder in the selected output directory.
+
+After installation, launch DOOM from Samsung Home with `6666`, stop with `6667`, and check status with `6668`. Exit in-game using F12 or the controller's Start+Select combination. The supported keyboard is Dell KB216 (413c:2113); the supported controller path uses wired Switch-compatible USB mode (057e:2009). The USB port is available after installation. No WAD is distributed by this project.
+
+If core is already installed, see [adding optional modules](optional-addons.md) rather than rerunning the core installer. The consolidated installation and manual add-on process are release candidates.

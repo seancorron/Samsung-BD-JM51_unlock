@@ -1,20 +1,91 @@
-# Installation reference (untested on stock hardware)
+# Install region unlocking and optional root access
 
-**Do not use this on the existing research player.** The November 29 runtime was proven on that unit; the consolidated portable installation workflow is a candidate, not a certified installer. The owner elected to preserve the working player rather than test a fresh install. Only BD-JM51/ZA firmware B-JM53BSPWWB 1012.0 is in scope. A file-level backup is not a full NAND recovery solution.
+This guide is for a stock Samsung BD-JM51/ZA with firmware **B-JM53BSPWWB 1012.0**. Do not install over an existing copy of these enhancements. The core tools work independently of DOOM, gamepads and Pico accessories. The consolidated first-install procedure is an unverified release candidate; the underlying enhancements have been demonstrated on the reference player.
 
-## Prepare media on a computer
-From the repository root, run `python tools/prepare_usb.py bin/arm usb-preflight` for read-only media, or `python tools/prepare_usb.py bin/arm usb-install --installer` for core-only candidate installation media. DOOM, keyboard/gamepad, diagnostics, extended idle settings and Pico are not required. See [optional DOOM and input](optional-doom.md) and [optional Pico](optional-pico.md). These commands create new folders, not writes to the player or physical USB. Copy the chosen folder contents onto an empty FAT32 stick. Supply a legally obtained WAD; none is distributed. The eight known-good binaries are tracked in `bin/arm` for private development. Public redistribution review remains pending.
+## Before you start
 
-## Initial access and preflight
-Boot with no USB storage connected. At Samsung Home enter 8593 using the original Samsung remote (or a compatible remote), then insert the stick. The original proven invocation is `CLI(CLI_exec /mnt/sda1/storelogprog)`. Bare and `./` paths failed in December 1 tests. First insertion consistently mounted at `/mnt/sda1` on the research unit. If that fails, stop rather than guessing paths. The bootstrap discovers its companion script from `/proc/self/exe` and writes logs on USB. Review `BDJM51_INSTALL_RESULT.TXT` and stage-two logs after safe removal. Preflight verifies exact bdpprog hash, kernel, hook hash, archive and storage and reports existing installations. It never installs anything.
+- Check the firmware version in the player's software information screen (`8520` from Home).
+- Have a FAT32 USB stick, a number-key remote and a computer with Python 3.
+- Eject any disc and keep the player idle at Home. Use stable power. Do not disconnect power during installation or a region-setting operation.
+- For root Telnet, connect the player and your computer to an isolated trusted Ethernet LAN. Telnet is unencrypted. Do not forward its port to the Internet.
 
-## Candidate installation (not hardware-validated)
-Only on a separate compatible stock unit, after independent review and an established recovery plan: obtain private backups of the original firmware/configuration and startup hook. Review the original hook content, not just its hash. The developer installer refuses an existing installation or backup and requires at least 32 MiB free (provisional threshold). On **installer** media only, create `expected-hook.sha256` with the reviewed original hook SHA-256 alone on one LF-terminated line, and an empty `APPROVE_INSTALL` marker. These files are intentionally not generated automatically. If optional network recovery is desired, provision the USB `local/` folder as described below before installation. Boot with USB disconnected, enable Auto CLI, insert media. The entrypoint runs preflight before invoking the guarded installer. Review the resulting log and remove approval marker before reinsertion. No automatic reboot. Do not retry blindly after partial failure. The installer saves originals, stages the selected runtime and installs the startup hook. Restart only after reviewing recovery and logs.
+No complete NAND backup, firmware flash, soldering or serial connection is part of these instructions. The installer automatically saves the original startup hook and relevant configuration files. See [safety and recovery](recovery.md).
 
-## DVD region and optional recovery
-DVD region change is a separate candidate AutoScript under `usb-installer/dvd-region-zero/AutoScript/AutoScript`. It combines the previously recorded native region setter syntax with the established region-zero result; the exact clean-install sequence was not independently verified. Back up configuration first; verify saved byte 1069 and actual disc playback. PAL support and native Blu-ray region routines are installed at startup, not by copying another device's configuration.
+## Step 1 — Prepare the USB stick
 
-Network recovery defaults off. Enable it as below if persistent root Telnet is desired. The initial bootstrap runs as root but does not itself expose an interactive shell; Telnet becomes available after the configured startup runs. For optional Telnet, supply a unique owner-generated encrypted password hash supported by the target BusyBox `chpasswd -e` in `local/root-password.hash` on installer media, and an empty `local/enable_network_services` marker; optional `local/enable_http` enables HTTP. These are never provided by the repository. Remove credential-bearing media from service and keep it private. The portable recovery script discovers eth0 IP dynamically; compatibility is unverified. Telnet is plaintext and HTTP unauthenticated: use only an isolated trusted LAN. Do not expose services to the Internet. Historical recovery relied on the original raw shell and Telnet; that fixed-IP unauthenticated shell is not distributed in this package.
+Download or clone the repository, extract it if necessary, and open a terminal in its root folder (the folder containing `README.md`, `tools/` and `bin/`). Run:
 
-## Usage and rollback
-See [remote commands](remote-commands.md). The original standalone DOOM notifications and display transitions are preserved. The rollback script restores the original startup hook only; runtime and config backups remain, saved region settings are not automatically reverted, and cold boot is required to clear RAM patches. Full uninstall and physical NAND recovery have not been validated. Do not run rollback on the research unit. See `tests/checklist.md` for optional future independent validation, not a required task for the current owner.
+```sh
+python tools/prepare_usb.py bin/arm usb-install --installer
+```
+
+On Windows, use `py` instead of `python` if that is your installed Python launcher. The command creates a new `usb-install` folder on your computer, not on the player. It uses the included ARM executables and checks their hashes. The folder must not already exist.
+
+If you want **root Telnet access**, follow [network access setup](root-access.md#configure-telnet-before-installation) now. If you only want region unlocking, skip that page's setup step; network services are off by default.
+
+Copy the **contents** of `usb-install` to the root of your FAT32 USB stick. Do not copy the enclosing folder. You should see:
+
+```text
+USB root/
+  AutoScript/AutoScript
+  storelogprog
+  BDJM51_TEST.SH
+  preflight.sh
+  install.sh
+  rollback.sh
+  runtime.tar.gz
+  runtime.sha256
+  startup/browser_nosafe.sh
+  local/                     (only if you enable network access)
+```
+
+No approval marker is generated yet; the first insertion only checks compatibility and records information on the USB.
+
+## Step 2 — Start Auto CLI and check compatibility
+
+1. Start the player with the USB disconnected. From Samsung Home, enter `8593`. Look for **Enable auto CLI**.
+2. Insert the USB stick. AutoScript launches the bundled program and root shell script automatically. Leave the stick connected until the activity has finished.
+3. Shut down normally before removing the stick. Open `BDJM51_INSTALL_RESULT.TXT` on the computer. Look for `PREFLIGHT_COMPLETE`, `INSTALL_STATE=NO_EXISTING_RUNTIME` and a valid firmware hash. The check also reports free space and the original startup hook's checksum. It does not modify internal storage.
+4. Open `original-startup.sh` on the USB. This is the player's current startup hook, exported for review. The replacement wrapper ultimately executes `/usr/net/browser/bin/browser_nosafe.sh`. Confirm the original hook simply delegates to that program and has no additional required setup that the replacement would discard. If uncertain, or if any check fails, stop and ask a maintainer. Do not bypass the firmware or storage checks.
+
+The installer requires at least 32 MiB available and refuses to overwrite an existing runtime or backup. The mount name `/mnt/sda1` is used for this initial insertion; start the player without USB connected as above. The bootstrap discovers the script path from its own location after it starts.
+
+## Step 3 — Install the core enhancements
+
+After reviewing the compatibility log and original hook, use a plain text editor to create two files at the USB root:
+
+- `expected-hook.sha256`: the 64-character SHA-256 value printed beside `/cust_part_1/browser/browser_nosafe.sh` in the log (only the hash, no filename, spaces or quotation marks). Use ASCII or UTF-8 without BOM and Unix LF line endings.
+- `APPROVE_INSTALL`: an empty file, with no `.txt` extension. This explicitly authorizes the installer to write the selected tools and startup hook to internal storage.
+
+Enable file extensions in your file manager so the names are correct. You can also use Python in the USB root to create these files after reviewing the hook:
+
+```sh
+python -c "import hashlib,pathlib; p=pathlib.Path('original-startup.sh'); pathlib.Path('expected-hook.sha256').write_bytes((hashlib.sha256(p.read_bytes()).hexdigest()+'\n').encode('ascii')); pathlib.Path('APPROVE_INSTALL').touch()"
+```
+
+Start the player without USB, enter `8593` at Home, then insert the prepared stick again. Wait for the installer to finish. It saves the original hook and configuration, copies the selected tools into `/mnt/ubi_boot/var/local/bdjm51_tools`, and installs the startup wrapper. It does not automatically reboot.
+
+Shut down normally, remove the USB and review `BDJM51_INSTALL_RESULT.TXT`. A successful log ends with `Candidate runtime installed`. If there is an error, do not keep retrying; see [recovery](recovery.md). Remove `APPROVE_INSTALL` from the USB before any further use.
+
+Start the player without the USB. The startup wrapper now initializes PAL support, region switching, notifications and any network or optional modules selected at preparation time.
+
+## Step 4 — Set DVD Region 0
+
+The DVD region setter is a separate Samsung AutoScript operation. Use a clean FAT32 stick (or save the installer contents on your PC and clear the stick). Copy the `AutoScript` folder from `usb-installer/dvd-region-zero/` to the root of the stick. The only required file on that stick is `AutoScript/AutoScript`, with this content:
+
+```text
+CLI(CLI_cd /)
+CLI(CLI_cd app)
+CLI(CLI_cd playback)
+CLI(CLI_set_dvd_regioncode 0)
+```
+
+Boot without the stick, enter `8593` at Home and insert it. Allow the command to finish and the player to save the setting. Shut down normally, remove the stick and restart. From Home, enter `9925` to check the saved DVD and Blu-ray regions. The desired DVD display is `Free`. If you enabled Telnet, you can also read the saved value using the command in [root access](root-access.md#check-saved-regions).
+
+## Step 5 — Use the unlocked player
+
+No USB is needed for normal use. From Samsung Home, enter `9921` for Blu-ray A, `9922` for B or `9923` for C. The notification reports the saved selection. Use `9925` to check current settings. Eject a disc before changing Blu-ray region and choose the matching region before inserting it.
+
+If you enabled Telnet, [connect as root](root-access.md#connect-after-installation). The network service is optional and not needed for region switching after setup.
+
+For additional functions see [DOOM and input support](optional-doom.md). The Pico is only an [optional remote/serial accessory](optional-pico.md).
