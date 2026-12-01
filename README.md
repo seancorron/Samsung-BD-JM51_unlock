@@ -23,7 +23,8 @@ The installer saves the original startup script and affected configuration files
 ## Optional extras
 
 - [DOOM, keyboard and gamepad](docs/optional-doom.md)
-- [Pico remote emulator and UART](docs/optional-pico.md)
+- [Optional Pico remote emulator](docs/optional-pico.md)
+- [UART console and U-Boot access](docs/uart.md) — advanced serial diagnostics and boot interruption
 - [Samsung's built-in secret remote codes](docs/factory-remote-codes.md)
 - [Developer build information](docs/build.md)
 
