@@ -1,10 +1,12 @@
 # Samsung BD-JM51: region unlocking and root access
 
-Enhance your Samsung BD-JM51 Blu-ray player without replacing its original firmware. Keep the Samsung Home screen, disc playback and normal controls, while enabling region-free DVD playback, PAL/NTSC compatibility, selectable Blu-ray regions A/B/C, and optional root Telnet access.
+This repo allows development on the Samsung BD-JM51 Blu-ray player without replacing its original firmware. Keep the Samsung Home screen, disc playback and normal controls, while enabling region-free DVD playback, PAL/NTSC compatibility, selectable Blu-ray regions A/B/C, and optional root Telnet access.
 
-**Supported model:** BD-JM51/ZA running B-JM53BSPWWB 1012.0. Other models and firmware versions are outside the supported scope.
+Included are also a port of Doom successfully running on the player with a 8bitDo SN30 controller and USB keyboard support, and a RMC injection script for the Raspberry Pi Pico W over an xml interface. 
 
-For a quick get-started guide toward your own investigations, read [BDJM51_Getting_Started](../BDJM51_Getting_Started.md)
+**Supported model:** BD-JM51/ZA running B-JM53BSPWWB 1012.0. Other models and firmware versions are outside the supported scope, however the [models list](docs/BDJM51_model_profiles.csv) extracted from the player firmware contains many similar devices and the method should be tested on others. 
+
+For a quick get-started guide toward your own investigations, read [BDJM51_Getting_Started](BDJM51_Getting_Started.md)
 
 ## Start here
 
