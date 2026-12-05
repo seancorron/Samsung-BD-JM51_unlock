@@ -139,3 +139,7 @@ This demonstrates a useful alternative development and diagnostic environment, n
 ## Evidence and scope
 
 This guide consolidates the November 24/25 UART handoffs, November 23 `e_uart` deep trace, November 30 runtime CLI handoff and subsequent Recovery V3 boot reference. The original source collector supplied `Boot_interrupt.py`. The later Recovery V3 boot transcript demonstrates the real `mt8553_base #` prompt and successful USB/RAM boot. The original Universal Terminal V3 source was subsequently supplied by the project owner and is preserved unchanged. The physical CN4 pin order is not established by the retained materials. No new device tests or writes were performed to prepare this guide.
+
+## Authentication
+
+The Samsung CLI, accessible through the CN4 UART, can be accessed by sending CTRL+C after boot. Sending one of three passwords allows for different access levels - `barscan`, `diag`, `bddbgmode` - with `barscan` giving the most access. Following acceptance of the barscan authentication, you can enter higher levels of access as the by sending the command `suadmin` (admin) or `sumtk` (supervisor). Supervisor gives access level 0. The password for each is decoded using the UTC, meaning it is never the same. A python tool is provided ([BDJM51_CLI_Authentication_Tool](../pico/uart/BDJM51_CLI_Authentication_Tool.zip)) to decode the password. 
