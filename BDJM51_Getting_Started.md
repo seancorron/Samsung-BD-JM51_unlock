@@ -79,6 +79,12 @@ USB drive
 
 Preserve the exact capitalization and original script format.
 
+### How we discovered AutoScript
+
+The remote recording feature was an important clue. On our player, we used `8571` to start recording remote actions and `8572` to stop recording with a USB drive inserted. The player saved an AutoScript to the USB drive. Examining that generated file helped us understand Samsung's script format and led us toward creating our own scripts.
+
+`8573` is the automatic remote-testing function; it is not the same as `8593`, which enables Auto CLI. Keep an untouched copy of any player-generated script as a reference before editing it. The exact recording filename and complete generated wrapper are not independently reproduced here.
+
 ### AutoScript command syntax
 
 Samsung commands are wrapped as follows:
@@ -110,15 +116,36 @@ These are AutoScript command statements, not a verified complete standalone scri
 
 The board's **CN4 connector** provides serial communication with the MediaTek processor.
 
+### CN4 pinout (official repair manual)
+
+```text
+CN4 — 5-pin UART connector
+
+  [1]  TX    Player transmits
+  [2]  GND   Ground
+  [3]  RX    Player receives
+  [4]  GND   Ground
+  [5]  3.3V  Supply — leave disconnected
+```
+
+This diagram shows pin numbers, not the physical viewing orientation of the connector. Identify pin 1 on the board before connecting anything. Pins 2 and 4 appear to be ground in the repair-manual schematic; confirm continuity with power disconnected.
+
+See ![CN4 location on mainboard](pico/uart/CN4_uart_1.jpg) and ![CN4 cconnections](pico/uart/CN4_uart_2.jpg) for the pinout as identified on the device used in development. 
+
 ### Raspberry Pi Pico connections
 
-| Pico UART0 | Samsung CN4 |
-|---|---|
-| GP0 (TX) | RX |
-| GP1 (RX) | TX |
-| GND | GND |
+| Samsung CN4 pin | Signal | Pico UART0 |
+|---|---|---|
+| 1 | TX | GP1 (RX) |
+| 2 | GND | GND |
+| 3 | RX | GP0 (TX) |
+| 4 | GND | Optional ground, after verification |
+| 5 | 3.3V | Leave disconnected |
 
-This is logical wiring, not the physical CN4 pin order. Verify pin positions and signal voltage before connecting.
+
+
+
+Use a 3.3V TTL UART adapter. TX and RX cross over, and both devices must share a common ground. Power the Pico separately via USB. Verify signal voltage and connector orientation before wiring.
 
 | Serial setting | Value |
 |---|---|
@@ -301,7 +328,50 @@ Our eventual solution used a small native RAM patch that calls Samsung's own reg
 
 All-region Blu-ray playback using a combined region value was unsuccessful. Individual region switching works; playback of actual Region B and C discs was not independently tested in the earlier handoff.
 
-## 9. Useful filesystem locations
+## 9. Enable PAL and NTSC DVD playback
+
+DVD region and TV system are separate restrictions. A region-free DVD setting alone does not necessarily allow PAL discs on an NTSC model.
+
+### Native CLI clues
+
+We identified two TV-system policy commands under `/mw/scom`:
+
+| Command | Status |
+|---|---|
+| `set_tv_p` | Identified; arguments and playback effect unverified |
+| `set_tv_p_1080p` | Identified; arguments and playback effect unverified |
+
+A possible AutoScript command sequence for investigating the first command is:
+
+```text
+CLI(CLI_cd /)
+CLI(CLI_cd mw)
+CLI(CLI_cd scom)
+CLI(CLI_set_tv_p)
+```
+
+This is an experimental example, not a proven PAL activation script. We did not establish the required arguments or whether either command removes the playback restriction.
+
+### What actually worked
+
+The active native configuration setting `IDX_TVSYSTEM` controls the relevant DVD playback check on our firmware:
+
+| Value | TV system |
+|---|---|
+| `0` | NTSC |
+| `1` | PAL — permits PAL and NTSC DVD playback on our tested player |
+
+The firmware contains the diagnostic message `PAL system will playback N and P discs`. Changing the active setting to `1` in RAM allowed both PAL and NTSC DVDs to play without changing the original model identity. Region 1 NTSC and Region 2 PAL playback were confirmed.
+
+The model initialization restores the NTSC setting on reboot, so editing the saved configuration alone was insufficient. Our working solution is the companion script `enable_pal.sh`, installed on our modified player at:
+
+```sh
+/bin/sh /mnt/ubi_boot/var/local/bdjm51_tools/enable_pal.sh
+```
+
+It updates the active native configuration in RAM and is called automatically by our startup hook, `/cust_part_1/browser/browser_nosafe.sh`. The script must already be installed; it is not a stock Samsung command. Its implementation is firmware-specific. No rootfs replacement is necessary.
+
+## 10. Useful filesystem locations
 
 | Location | Purpose |
 |---|---|
@@ -315,7 +385,7 @@ All-region Blu-ray playback using a combined region value was unsuccessful. Indi
 | `/proc/mounts` | Mounted filesystem information |
 | `/proc/driver/uart/log` | UART logging |
 
-## 10. Important things to know
+## 11. Important things to know
 
 - DVD region-free playback and PAL compatibility are separate settings.
 - AutoScript, Samsung UART CLI, Linux Telnet and U-Boot are different interfaces.
@@ -324,27 +394,3 @@ All-region Blu-ray playback using a combined region value was unsuccessful. Indi
 - Custom applications can be installed in writable internal storage.
 - Keep Telnet and debugging services on a private local network.
 - Back up the original firmware before experimenting with persistent changes.
-
-## Recommended companion files
-
-| File | Purpose |
-|---|---|
-| Original working AutoScript | Initial service access |
-| `storelogprog` | Original Linux recovery launcher |
-| `BDJM51_CLI_Password.py` | Admin/supervisor password calculator |
-| `bd_region_native.sh` | Blu-ray region switching |
-| `enable_pal.sh` | PAL compatibility |
-| Pico UART terminal script | Serial communication |
-| Pico RMC script | Remote command injection |
-
-These are companion files to obtain separately; they are not embedded in this Markdown document.
-
-**Remaining gaps:** The exact original AutoScript wrapper and successful UART RX enable sequence need to be recovered before this can be considered a complete, independently reproducible walkthrough. The password calculator and its precise archive location have not been independently reverified for this export.
-
-## Research references
-
-- `BDJM51_CLI_AutoScript_Reference_2026-11-24.md`
-- `BD_JM51_Display_Repeat_Diagnostics.py` (33 secret sequence inventory)
-- `BDJM51_UART_CLI_MASTER_REFERENCE_REV3.md`
-- `BDJM51_HANDOFF_2026-11-29.md` (native Blu-ray region switching and startup)
-- `BDJM51_CONSOLIDATED_RESEARCH_2026-12-02_WIDGET01_COMPLETE` (consolidated research archive)
