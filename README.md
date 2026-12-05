@@ -4,7 +4,7 @@ Enhance your Samsung BD-JM51 Blu-ray player without replacing its original firmw
 
 **Supported model:** BD-JM51/ZA running B-JM53BSPWWB 1012.0. Other models and firmware versions are outside the supported scope.
 
-For a quick get-started guide toward your own investigations, read [BDJM51_Getting_Started](../BDJM51_Getting_Started.md)
+For a quick get-started guide toward your own investigations, read [BDJM51_Getting_Started](BDJM51_Getting_Started.md)
 
 ## Start here
 
