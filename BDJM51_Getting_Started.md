@@ -56,7 +56,7 @@ Enter these numeric sequences from the Samsung Home screen. No special button co
 | 32 | `58910004` | Set unidentified parameter to 100 |
 | 33 | `4410` | KPI server configuration |
 
-Some descriptions are inferred from the firmware rather than confirmed through execution. **The most useful codes are `8593`, `8520`, and `8047`.** Avoid experimenting with calibration, upgrade and unidentified manufacturing functions because some write persistent settings.
+Some descriptions are inferred from the firmware rather than confirmed through execution. **The most useful codes are `8593` (see immediately below), and `8047` which seems to switch to a second graphical layer for executing other programs.** 
 
 The commonly published DVD Region 1 sequence `29334` was not found in this firmware's 33-entry dispatcher.
 
@@ -129,6 +129,8 @@ CN4 — 5-pin UART connector
 ```
 
 This diagram shows pin numbers, not the physical viewing orientation of the connector. Identify pin 1 on the board before connecting anything. Pins 2 and 4 appear to be ground in the repair-manual schematic; confirm continuity with power disconnected.
+
+On the test unit, the CN4 pads were located beneath a sticker with a QR code. 
 
 See ![CN4 location on mainboard](pico/uart/CN4_uart_1.jpg) and ![CN4 cconnections](pico/uart/CN4_uart_2.jpg) for the pinout as identified on the device used in development. 
 
