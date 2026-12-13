@@ -173,9 +173,8 @@ The original muted values were `0x00000101` and `0x00200001`, respectively. Chec
 
 The firmware also contains a driver command named `uart_input` (alias `u0i`), described as **Enable uart0 rx or not**.
 
-A separate factory command, `e_uart`, controls the persistent UART enable flag. Unlike the register changes above, it can write to NAND.
+A separate factory command, `e_uart`, controls the persistent UART enable flag. Unlike the register changes above, it can write to NAND. The safest way to enable uart output is probably to use the AutoScript method above and send CLI(CLI_e_uart 1). This is untested, but similar commands have proven successful.  
 
-The exact successful AutoScript sequence for enabling UART RX has not been recovered for this guide. Do not treat a guessed command as a confirmed procedure.
 
 ## 5. Enter Samsung's hidden UART command interface
 
