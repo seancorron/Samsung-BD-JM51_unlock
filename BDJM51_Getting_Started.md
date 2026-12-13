@@ -112,6 +112,10 @@ This was used by our original USB recovery tool to establish a Linux root shell 
 
 These are AutoScript command statements, not a verified complete standalone script template. Preserve the working script's original wrapper and terminator.
 
+2026/12/13 - I now believe that almost everything could be accomplished through the AutoScript interface, including setting DVD region to 0 (region-free), changing blu-ray region as needed, and even starting telnet and changing the root password through CLI_exec. Remains to be fully tested. 
+
+WARNING! - The AutoScript CLI can brick the player is the wrong command is executed. I tried changing the model to a PAL enabled model using set_model_option A055 - it resulted in a factory reset that no longer recognized the remote control commands. Took me a while to get UBoot interrupted again. I do think that the USB AutoScript was working in this state or I never would have unbricked it. Use caution.
+
 ## 4. Enable UART communication
 
 The board's **CN4 connector** provides serial communication with the MediaTek processor.
