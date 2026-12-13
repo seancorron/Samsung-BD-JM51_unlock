@@ -6,6 +6,10 @@ Included are also a port of Doom successfully running on the player with a 8bitd
 
 **Supported model:** BD-JM51/ZA running B-JM53BSPWWB 1012.0. Other models and firmware versions are outside the supported scope, however the [models list](docs/BDJM51_model_profiles.csv) extracted from the player firmware contains many similar devices and the method should be tested on others. 
 
+**2026/12/13 update:**  Confirmed to also work on the BD-J5700. 
+  
+I bricked the original BD-JM51 unit used for development by getting too ambitious. I tried to use the internal wifi connector path (which leads back to a USB   bus) to add permanent storage in the form of a 32gb flash drive. I am still unsure why, but it fried the 5v rail. I checked for shorts, solder bridges, correct connections - I assume it just drew too much current through an unexpected path, but have not arrived at an answer. 
+
 For a quick getting-started guide toward your own investigations, read [BDJM51_Getting_Started](BDJM51_Getting_Started.md)
 
 ## Start here
