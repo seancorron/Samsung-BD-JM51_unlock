@@ -248,7 +248,7 @@ Samsung generates the expected password from that timestamp. The algorithm selec
 
 The password-generation algorithm was reverse engineered from Samsung's original `bdpprog` executable. Use the timestamp displayed by the player, **not your computer's clock**. No timezone conversion is needed.
 
-Our standalone `BDJM51_CLI_Password.py` utility calculates both passwords automatically. It is reported in the consolidated WIDGET01 research archive under `reference_notes`.
+Our standalone ([BDJM51_CLI_Authentication_Tool](../pico/uart/BDJM51_CLI_Authentication_Tool.zip)) utility calculates both passwords automatically. 
 
 Run it on your computer:
 
