@@ -108,7 +108,7 @@ The `exec` command allows Linux commands and compatible ARM executables to run.
 CLI(CLI_exec /mnt/sda1/storelogprog)
 ```
 
-This was used by our original USB recovery tool to establish a Linux root shell on TCP port 2323. The USB mount location can change between insertions, so `/mnt/sda1` is not guaranteed.
+This was used by our original USB recovery tool to establish a Linux root shell on TCP port 2323. The USB mount location can change between insertions, so `/mnt/sda1` is not guaranteed, however it has held true for multiple firmware versions on the BD-JM51 and BD-J5700. Subsequent USB insertions may mount at another location. The pattern observed was sda1 -> sdb1 -> sdc1, etc.  
 
 These are AutoScript command statements, not a verified complete standalone script template. Preserve the working script's original wrapper and terminator.
 
