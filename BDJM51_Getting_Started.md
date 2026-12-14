@@ -116,7 +116,11 @@ These are AutoScript command statements, not a verified complete standalone scri
 
 WARNING! - The AutoScript CLI can brick the player is the wrong command is executed. I tried changing the model to a PAL enabled model using set_model_option A055 - it resulted in a factory reset that no longer recognized the remote control commands. Took me a while to get UBoot interrupted again. I do think that the USB AutoScript was working in this state or I never would have unbricked it. Use caution.
 
-## 4. Enable UART communication
+## 4. ROOT!
+
+You can use this tool ([AutoScript_Root.zip](../tools/AutoScript_Root.zip)) to quickly enable telnet and set the root password. Just unzip the files on a USB drive, change the password in the BDJM51_TELNET_PASSWORD text file, enable Auto CLI, and insert the USB. 
+
+## 5. Enable UART communication
 
 The board's **CN4 connector** provides serial communication with the MediaTek processor.
 
@@ -180,7 +184,7 @@ The firmware also contains a driver command named `uart_input` (alias `u0i`), de
 A separate factory command, `e_uart`, controls the persistent UART enable flag. Unlike the register changes above, it can write to NAND. The safest way to enable uart output is probably to use the AutoScript method above and send CLI(CLI_e_uart 1). This is untested, but similar commands have proven successful.  
 
 
-## 5. Enter Samsung's hidden UART command interface
+## 6. Enter Samsung's hidden UART command interface
 
 Once UART communication is working and the player has booted:
 
@@ -217,7 +221,7 @@ The `exec` command was confirmed to execute Linux commands as root.
 
 Avoid `ls all`, because the player restarted during one of our previous command-inventory sessions.
 
-## 6. Administrator and supervisor passwords
+## 7. Administrator and supervisor passwords
 
 The player has two additional commands that grant access to more of its internal service functions.
 
@@ -258,7 +262,7 @@ py BDJM51_CLI_Password.py
 
 Select the authentication command, paste the displayed timestamp, and enter the calculated password into the player's UART terminal. Run `whoami` afterward to confirm access.
 
-## 7. DVD region-free playback
+## 8. DVD region-free playback
 
 Samsung already includes a native DVD region-setting command.
 
@@ -293,7 +297,7 @@ busybox od -An -tu1 -j1069 -N1 /acfg/config_file.txt
 
 A result of `0` indicates the region-free configuration.
 
-## 8. Blu-ray region switching
+## 9. Blu-ray region switching
 
 Blu-ray and DVD regions are stored separately. The native Blu-ray region command is `set_bd_regioncode` (alias `sbdr`).
 
@@ -333,7 +337,7 @@ Our eventual solution used a small native RAM patch that calls Samsung's own reg
 
 All-region Blu-ray playback using a combined region value was unsuccessful. Individual region switching works; playback of actual Region B and C discs was not independently tested in the earlier handoff.
 
-## 9. Enable PAL and NTSC DVD playback
+## 10. Enable PAL and NTSC DVD playback
 
 DVD region and TV system are separate restrictions. A region-free DVD setting alone does not necessarily allow PAL discs on an NTSC model.
 
@@ -376,7 +380,7 @@ The model initialization restores the NTSC setting on reboot, so editing the sav
 
 It updates the active native configuration in RAM and is called automatically by our startup hook, `/cust_part_1/browser/browser_nosafe.sh`. The script must already be installed; it is not a stock Samsung command. Its implementation is firmware-specific. No rootfs replacement is necessary.
 
-## 10. Useful filesystem locations
+## 11. Useful filesystem locations
 
 | Location | Purpose |
 |---|---|
@@ -390,7 +394,7 @@ It updates the active native configuration in RAM and is called automatically by
 | `/proc/mounts` | Mounted filesystem information |
 | `/proc/driver/uart/log` | UART logging |
 
-## 11. Important things to know
+## 12. Important things to know
 
 - DVD region-free playback and PAL compatibility are separate settings.
 - AutoScript, Samsung UART CLI, Linux Telnet and U-Boot are different interfaces.
