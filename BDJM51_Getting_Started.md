@@ -118,7 +118,7 @@ WARNING! - The AutoScript CLI can brick the player is the wrong command is execu
 
 ## 4. ROOT!
 
-You can use this tool ([AutoScript_Root.zip](../tools/AutoScript_Root.zip)) to quickly enable telnet and set the root password. Just unzip the files on a USB drive, change the password in the BDJM51_TELNET_PASSWORD text file, enable Auto CLI, and insert the USB. 
+You can use this tool ([AutoScript_Root.zip](/tools/AutoScript_Root.zip)) to quickly enable telnet and set the root password. Just unzip the files on a USB drive, change the password in the BDJM51_TELNET_PASSWORD text file, enable Auto CLI, and insert the USB. 
 
 ## 5. Enable UART communication
 
