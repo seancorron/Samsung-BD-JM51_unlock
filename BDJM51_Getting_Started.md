@@ -114,6 +114,12 @@ These are AutoScript command statements, not a verified complete standalone scri
 
 2026/12/13 - I now believe that almost everything could be accomplished through the AutoScript interface, including setting DVD region to 0 (region-free), changing blu-ray region as needed, and even starting telnet and changing the root password through CLI_exec. Remains to be fully tested. 
 
+2026/12/15 - the Samsung CLI does allow telnet to be started, the below command started telnet on port 2323, so it is very likely the same can be called through the AutoScript. As it appears to execute Linux commands as root, the shell should already authenticated and have root privileges. 
+
+```
+exec "busybox telnetd -l /bin/sh -p 2323"
+```
+
 WARNING! - The AutoScript CLI can brick the player is the wrong command is executed. I tried changing the model to a PAL enabled model using set_model_option A055 - it resulted in a factory reset that no longer recognized the remote control commands. Took me a while to get UBoot interrupted again. I do think that the USB AutoScript was working in this state or I never would have unbricked it. Use caution.
 
 ## 4. ROOT!
