@@ -10,7 +10,7 @@ Included are also a port of Doom successfully running on the player with a 8bitd
   
 I bricked the original BD-JM51 unit used for development by getting too ambitious. I tried to use the internal wifi connector path (which leads back to a USB   bus) to add permanent storage in the form of a 32gb flash drive. I am still unsure why, but it fried the 5v rail. I checked for shorts, solder bridges, correct connections - I assume it just drew too much current through an unexpected path, but have not arrived at an answer. 
 
-For a quick getting-started guide toward your own investigations, read [BDJM51_Getting_Started](BDJM51_Getting_Started.md)
+For more of a self-contained, concise getting-started guide toward your own investigations, read [BDJM51_Getting_Started](BDJM51_Getting_Started.md)
 
 ## Start here
 
